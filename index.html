@@ -252,6 +252,36 @@
     letter-spacing:-0.01em;color:var(--paper);max-width:24ch}
   .pull .u{background:linear-gradient(transparent 62%,rgba(63,214,190,0.28) 62%)}
 
+  /* ---------- pricing ---------- */
+  .pricegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:42px}
+  @media(max-width:880px){.pricegrid{grid-template-columns:1fr}}
+  .pcard{border:1px solid var(--line);border-radius:var(--r);padding:30px 26px;background:var(--ink-2);
+    position:relative;display:flex;flex-direction:column;transition:border-color .25s,transform .25s}
+  .pcard:hover{transform:translateY(-3px)}
+  .pcard.feat{border-color:rgba(63,214,190,0.40);background:linear-gradient(170deg,rgba(63,214,190,0.10),var(--ink-2))}
+  .pcard .ribbon{position:absolute;top:-1px;right:22px;transform:translateY(-50%);
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+    color:#06231E;background:var(--signal);padding:5px 12px;border-radius:100px;font-weight:600}
+  .pcard .pname{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:var(--fog)}
+  .pcard.feat .pname{color:var(--signal)}
+  .pcard .pamt{font-family:'Fraunces',serif;font-size:46px;line-height:1;margin:16px 0 2px;color:var(--text);letter-spacing:-0.02em}
+  .pcard .punit{font-size:12.5px;color:var(--fog);font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em}
+  .pcard .pdesc{font-size:14px;color:var(--text-2);margin:16px 0 18px;line-height:1.5;min-height:42px}
+  .pcard ul{list-style:none;font-size:14px;color:var(--text-2);line-height:1.5;flex:1}
+  .pcard li{padding:9px 0 9px 24px;position:relative;border-top:1px solid var(--line)}
+  .pcard li:first-child{border-top:none}
+  .pcard li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:5px;
+    border-left:1.6px solid var(--fog);border-bottom:1.6px solid var(--fog);transform:rotate(-45deg)}
+  .pcard.feat li::before{border-color:var(--signal)}
+  .pcard li.base{color:var(--text);font-weight:500}
+  .pricefoot{margin-top:26px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+  .anchor-note{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(18px,2.2vw,24px);line-height:1.4;color:var(--paper);max-width:34ch}
+  .anchor-note .u{background:linear-gradient(transparent 62%,rgba(240,168,90,0.30) 62%)}
+  .model-strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-2)}
+  .model-strip .ms{border:1px solid var(--line);border-radius:100px;padding:7px 14px;white-space:nowrap}
+  .model-strip .ar{color:var(--fog)}
+
   @media(prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     [data-rise]{opacity:1!important;transform:none!important}
@@ -494,14 +524,73 @@
     </div>
   </section>
 
-  <!-- 10 CLOSE / CTA -->
+  <!-- 10 BUSINESS MODEL / PRICING -->
+  <section class="slide" id="pricing" data-name="Pricing">
+    <div class="wrap">
+      <span class="eyebrow" data-rise>Business model</span>
+      <h2 class="head" data-rise data-d="1">Priced to land on <span class="hl">one vessel</span> — not a fleet committee.</h2>
+      <p class="lead" data-rise data-d="2" style="margin-top:20px">Simple per-vessel SaaS, billed monthly. Each tier maps to a product layer: start with compliance, add prediction when you're ready, grow into fleet intelligence. No hardware, no integration project, no six-figure contract.</p>
+      <div class="pricegrid">
+        <div class="pcard feat" data-rise data-d="1">
+          <div class="ribbon">Start here</div>
+          <div class="pname">Comply · Layer 01</div>
+          <div class="pamt">$99</div>
+          <div class="punit">per vessel · month</div>
+          <div class="pdesc">Stay legal at port. The fastest path to value.</div>
+          <ul>
+            <li class="base">BFMP documentation</li>
+            <li>Biofouling Record Book</li>
+            <li>Cleaning-event logging</li>
+            <li>Port-ready exports on demand</li>
+          </ul>
+        </div>
+        <div class="pcard" data-rise data-d="2">
+          <div class="pname">Predict · Layer 02</div>
+          <div class="pamt">$299</div>
+          <div class="punit">per vessel · month</div>
+          <div class="pdesc">Know before the fuel bill tells you.</div>
+          <ul>
+            <li class="base">Everything in Comply</li>
+            <li>Predictive fouling score</li>
+            <li>Clean / don't-clean calls</li>
+            <li>Speed-loss deviation alerts</li>
+          </ul>
+        </div>
+        <div class="pcard" data-rise data-d="3">
+          <div class="pname">Fleet · Layer 03</div>
+          <div class="pamt">Custom</div>
+          <div class="punit">fleet pricing · 10+ vessels</div>
+          <div class="pdesc">Intelligence across the whole fleet.</div>
+          <ul>
+            <li class="base">Everything in Predict</li>
+            <li>Fleet condition dashboard</li>
+            <li>CII / emissions reporting</li>
+            <li>Multi-vendor &amp; port integrations</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pricefoot">
+        <div class="anchor-note" data-rise data-d="2">A single fouled voyage can burn <span class="u">more in excess fuel than a full year of Comply.</span></div>
+        <div data-rise data-d="3">
+          <div class="model-strip" style="margin-bottom:14px">
+            <span class="ms">Land · compliance</span><span class="ar">→</span>
+            <span class="ms">Expand · prediction</span><span class="ar">→</span>
+            <span class="ms">Network · fleet data</span>
+          </div>
+          <p class="small">Indicative launch pricing, per vessel, billed annually. Founder pricing for early SE Asia partners. Volume discounts for fleets.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 CLOSE / CTA -->
   <section class="slide" id="invite" data-name="The invitation">
     <div class="wrap">
       <span class="eyebrow" data-rise style="justify-content:center;display:flex">A founding invitation</span>
       <h2 class="display close-h" data-rise data-d="1">Help us build the standard for tropical hull intelligence.</h2>
       <p class="lead" data-rise data-d="2">We're selecting a small group of Southeast Asian operators as launch partners — to shape the product around real fleets, real noon reports, and real compliance deadlines. Early partners get the compliance layer first and define what comes next.</p>
       <div class="hero-cta" data-rise data-d="3" style="justify-content:center;margin-top:36px">
-        <a class="btn primary" href="mailto:karanmjpinto@gmail.com?subject=HullQ%20launch%20partner">Become a launch partner
+        <a class="btn primary" href="mailto:partners@utopia-studio.co?subject=HullQ%20launch%20partner">Become a launch partner
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
         <a class="btn ghost" href="#hero">Back to top</a>
