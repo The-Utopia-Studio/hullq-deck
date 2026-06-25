@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HullQ — Fouling intelligence for the fleets the industry forgot to digitise</title>
+<meta name="description" content="HullQ is a focused, compliance-ready hull fouling intelligence platform for mid-market operators in Southeast Asia. No sensors. Just the data you already report." />
+<meta property="og:title" content="HullQ — Fouling intelligence, built for your fleet" />
+<meta property="og:description" content="Compliance-ready fouling intelligence for mid-market operators. No new hardware. Starting in Southeast Asia." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0A141C;
+    --ink-2:#0E1C28;
+    --ink-3:#12273697;
+    --line:rgba(229,238,242,0.10);
+    --line-strong:rgba(229,238,242,0.18);
+    --text:#E7EEF1;
+    --text-2:#A9BAC4;
+    --fog:#6E828E;
+    --signal:#3FD6BE;        /* intelligence / HullQ */
+    --signal-deep:#1FA593;
+    --amber:#F0A85A;         /* cost / fouling / risk */
+    --amber-deep:#C97E37;
+    --paper:#F4F1E9;
+    --maxw:1180px;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    font-size:17px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(63,214,190,0.26);color:#fff}
+
+  /* ---------- type ---------- */
+  .display{font-family:'Fraunces',Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-0.015em}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;
+    letter-spacing:0.22em;text-transform:uppercase;color:var(--signal);
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .eyebrow.amber{color:var(--amber)}
+  .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:0.7}
+  .lead{font-size:clamp(18px,2.1vw,22px);color:var(--text-2);line-height:1.55;max-width:60ch}
+  .small{font-size:14px;color:var(--fog)}
+  em{font-style:italic;color:var(--paper)}
+  .sig{color:var(--signal)}
+  .amb{color:var(--amber)}
+
+  /* ---------- layout ---------- */
+  main{width:100%}
+  section.slide{
+    min-height:100svh;width:100%;
+    display:flex;align-items:center;
+    padding:clamp(72px,9vh,120px) clamp(22px,6vw,80px);
+    position:relative;border-bottom:1px solid var(--line);
+    scroll-margin-top:0;
+  }
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto}
+  .grid2{display:grid;grid-template-columns:1.05fr 0.95fr;gap:clamp(32px,5vw,72px);align-items:center}
+  @media(max-width:880px){.grid2{grid-template-columns:1fr;gap:40px}}
+
+  /* ---------- progress rail ---------- */
+  #rail{position:fixed;top:50%;right:22px;transform:translateY(-50%);z-index:60;
+    display:flex;flex-direction:column;gap:14px}
+  #rail button{width:9px;height:9px;border-radius:50%;border:1px solid var(--line-strong);
+    background:transparent;cursor:pointer;padding:0;transition:all .35s;position:relative}
+  #rail button:hover{border-color:var(--signal)}
+  #rail button.on{background:var(--signal);border-color:var(--signal);box-shadow:0 0 0 4px rgba(63,214,190,0.14)}
+  @media(max-width:680px){#rail{display:none}}
+
+  /* top bar */
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;justify-content:space-between;
+    align-items:center;padding:18px clamp(22px,6vw,80px);
+    pointer-events:none;mix-blend-mode:difference}
+  #topbar .brand{font-family:'Fraunces',serif;font-weight:500;font-size:19px;letter-spacing:-0.01em;color:#fff}
+  #topbar .brand b{color:#fff}
+  #topbar .meta{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.14em;
+    text-transform:uppercase;color:#fff;opacity:0.75}
+  #scrollbar{position:fixed;top:0;left:0;height:2px;background:var(--signal);z-index:70;width:0%}
+
+  /* ---------- HERO ---------- */
+  #hero{align-items:center;text-align:left;overflow:hidden;border-bottom:none}
+  #hero .wrap{position:relative;z-index:3}
+  .hero-h{font-size:clamp(40px,6.6vw,92px);max-width:16ch;margin:22px 0 26px}
+  .hero-h .ln{display:block;opacity:0;transform:translateY(22px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+  .hero-h .ln:nth-child(2){animation-delay:.12s}
+  .hero-h .ln:nth-child(3){animation-delay:.24s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .hero-sub{opacity:0;animation:rise .9s .4s cubic-bezier(.2,.7,.2,1) forwards}
+  .hero-cta{margin-top:38px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;opacity:0;animation:rise .9s .56s forwards}
+  .scrollcue{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:4;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--fog);display:flex;flex-direction:column;align-items:center;gap:9px;opacity:0;animation:rise 1s 1s forwards}
+  .scrollcue .dot{width:1px;height:34px;background:linear-gradient(var(--signal),transparent);position:relative;overflow:hidden}
+  .scrollcue .dot::after{content:"";position:absolute;top:-50%;left:0;width:1px;height:50%;background:var(--signal);animation:drip 1.8s ease-in-out infinite}
+  @keyframes drip{0%{top:-50%}60%,100%{top:100%}}
+
+  canvas#sonar{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:0.55}
+  #hero::after{content:"";position:absolute;inset:0;z-index:2;
+    background:radial-gradient(120% 90% at 78% 18%,rgba(63,214,190,0.10),transparent 60%),
+               linear-gradient(180deg,rgba(10,20,28,0.2),var(--ink) 92%);pointer-events:none}
+
+  /* buttons */
+  .btn{font-family:'Inter',sans-serif;font-size:15px;font-weight:500;text-decoration:none;
+    padding:14px 26px;border-radius:100px;display:inline-flex;align-items:center;gap:10px;
+    transition:transform .2s,background .2s,border-color .2s;cursor:pointer;border:1px solid transparent}
+  .btn.primary{background:var(--signal);color:#06231E;font-weight:600}
+  .btn.primary:hover{transform:translateY(-2px);background:#52e3cc}
+  .btn.ghost{border-color:var(--line-strong);color:var(--text)}
+  .btn.ghost:hover{border-color:var(--signal);color:var(--signal)}
+  .btn svg{width:15px;height:15px}
+
+  /* ---------- reveal ---------- */
+  [data-rise]{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+  [data-rise].in{opacity:1;transform:none}
+  [data-rise][data-d="1"]{transition-delay:.08s}
+  [data-rise][data-d="2"]{transition-delay:.16s}
+  [data-rise][data-d="3"]{transition-delay:.24s}
+  [data-rise][data-d="4"]{transition-delay:.32s}
+  [data-rise][data-d="5"]{transition-delay:.40s}
+
+  h2.head{font-size:clamp(30px,4.3vw,56px);max-width:18ch;margin:20px 0 0;color:var(--text)}
+  h2.head .hl{color:var(--signal)}
+  h2.head .hla{color:var(--amber)}
+
+  /* ---------- stat blocks ---------- */
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:46px}
+  @media(max-width:760px){.stat-row{grid-template-columns:1fr}}
+  .stat{background:var(--ink-2);padding:30px 28px}
+  .stat .n{font-family:'Fraunces',serif;font-size:clamp(38px,5vw,60px);line-height:1;letter-spacing:-0.02em}
+  .stat .n.amber{color:var(--amber)}
+  .stat .n.sig{color:var(--signal)}
+  .stat .l{margin-top:12px;font-size:14px;color:var(--text-2);line-height:1.45;max-width:24ch}
+  .stat .src{margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.08em;color:var(--fog);text-transform:uppercase}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r);padding:30px}
+  .vrule{border-left:2px solid var(--amber);padding-left:22px;margin:6px 0}
+  .vrule.sig{border-color:var(--signal)}
+
+  /* ---------- quadrant ---------- */
+  .quadwrap{position:relative;margin-top:10px}
+  .axis-y{position:absolute;left:-34px;top:0;bottom:46px;display:flex;align-items:center}
+  .axis-y span{writing-mode:vertical-lr;transform:rotate(180deg);font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--fog);white-space:nowrap}
+  .quad-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .quad{position:relative;border:1px solid var(--line);border-radius:12px;padding:20px;cursor:pointer;
+    background:var(--ink-2);transition:border-color .25s,background .25s,transform .25s;min-height:138px}
+  .quad:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+  .quad.on{border-color:var(--signal);background:linear-gradient(160deg,rgba(63,214,190,0.10),var(--ink-2))}
+  .quad.opp{background:linear-gradient(160deg,rgba(63,214,190,0.13),rgba(63,214,190,0.02));border-color:rgba(63,214,190,0.32)}
+  .quad.opp.on{border-color:var(--signal)}
+  .quad .qtag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--fog)}
+  .quad.opp .qtag{color:var(--signal)}
+  .quad .qname{font-family:'Fraunces',serif;font-size:19px;margin:9px 0 7px;color:var(--text);line-height:1.15}
+  .quad.opp .qname{color:var(--signal)}
+  .quad .qsub{font-size:12.5px;color:var(--text-2);line-height:1.45}
+  .axis-x{display:flex;justify-content:space-between;padding:12px 4px 0;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--fog)}
+  .quad-detail{margin-top:18px;border:1px solid var(--line);border-left:2px solid var(--signal);
+    border-radius:10px;padding:22px 24px;background:var(--ink-3);min-height:150px}
+  .quad-detail .dl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--fog)}
+  .quad-detail h4{font-family:'Fraunces',serif;font-weight:500;font-size:22px;margin:8px 0 12px;color:var(--text)}
+  .quad-detail p{font-size:15px;color:var(--text-2);line-height:1.6}
+  .quad-detail .gap{margin-top:16px;display:inline-block;font-size:13px;padding:8px 14px;border-radius:8px;
+    background:rgba(240,168,90,0.10);border:1px solid rgba(240,168,90,0.28);color:var(--amber)}
+
+  /* ---------- timeline ---------- */
+  .tl{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);
+    border-radius:var(--r);overflow:hidden;margin-top:40px}
+  @media(max-width:760px){.tl{grid-template-columns:1fr 1fr}}
+  @media(max-width:460px){.tl{grid-template-columns:1fr}}
+  .tnode{background:var(--ink-2);padding:24px 22px;cursor:pointer;transition:background .25s;position:relative}
+  .tnode:hover{background:#13283a}
+  .tnode.on{background:linear-gradient(180deg,rgba(240,168,90,0.10),var(--ink-2))}
+  .tnode .yr{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.06em;color:var(--amber)}
+  .tnode.future .yr{color:var(--signal)}
+  .tnode .dotline{height:1px;background:var(--line-strong);margin:16px 0;position:relative}
+  .tnode .dotline::before{content:"";position:absolute;left:0;top:-3px;width:7px;height:7px;border-radius:50%;
+    background:var(--amber)}
+  .tnode.future .dotline::before{background:var(--signal);box-shadow:0 0 0 4px rgba(63,214,190,0.16)}
+  .tnode .tt{font-size:14px;color:var(--text);line-height:1.45;font-weight:500}
+  .tnode .td{font-size:13px;color:var(--text-2);margin-top:8px;line-height:1.5}
+
+  /* ---------- data flow ---------- */
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:18px;margin-top:30px}
+  @media(max-width:880px){.flow{grid-template-columns:1fr;gap:14px}.flow .arrow{transform:rotate(90deg);justify-self:center}}
+  .fcard{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--ink-2)}
+  .fcard.in{border-style:dashed}
+  .fcard.out{border-color:rgba(63,214,190,0.32);background:linear-gradient(160deg,rgba(63,214,190,0.10),var(--ink-2))}
+  .fcard .ft{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--fog)}
+  .fcard.out .ft{color:var(--signal)}
+  .fcard h4{font-family:'Fraunces',serif;font-weight:500;font-size:19px;margin:8px 0 8px;color:var(--text)}
+  .fcard ul{list-style:none;font-size:13.5px;color:var(--text-2);line-height:1.7}
+  .fcard li{padding-left:16px;position:relative}
+  .fcard li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--fog)}
+  .fcard.out li::before{background:var(--signal)}
+  .arrow{color:var(--fog);display:flex;align-items:center;justify-content:center}
+  .arrow svg{width:30px;height:30px}
+
+  /* ---------- horizons ---------- */
+  .hz{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+  @media(max-width:880px){.hz{grid-template-columns:1fr}}
+  .hcard{border:1px solid var(--line);border-radius:var(--r);padding:28px;background:var(--ink-2);position:relative;overflow:hidden}
+  .hcard .step{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--fog)}
+  .hcard.now{border-color:rgba(63,214,190,0.34)}
+  .hcard.now .step{color:var(--signal)}
+  .hcard .when{font-family:'Fraunces',serif;font-size:25px;margin:12px 0 4px;color:var(--text)}
+  .hcard .htag{font-size:13px;color:var(--text-2);margin-bottom:18px}
+  .hcard ul{list-style:none;font-size:14px;color:var(--text-2);line-height:1.45}
+  .hcard li{padding:9px 0 9px 18px;position:relative;border-top:1px solid var(--line)}
+  .hcard li::before{content:"";position:absolute;left:0;top:16px;width:6px;height:6px;border-radius:50%;background:var(--fog)}
+  .hcard.now li::before{background:var(--signal)}
+  .hcard .glow{position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle,rgba(63,214,190,0.18),transparent 70%)}
+
+  /* ---------- principles row ---------- */
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:44px}
+  @media(max-width:880px){.pillars{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.pillars{grid-template-columns:1fr}}
+  .pillar{background:var(--ink-2);padding:26px 24px;transition:background .3s}
+  .pillar:hover{background:#13283a}
+  .pillar .ic{width:34px;height:34px;color:var(--signal);margin-bottom:16px}
+  .pillar h4{font-family:'Fraunces',serif;font-weight:500;font-size:20px;color:var(--text);margin-bottom:8px}
+  .pillar p{font-size:13.5px;color:var(--text-2);line-height:1.55}
+
+  /* ---------- closing ---------- */
+  #close{background:linear-gradient(180deg,var(--ink),#08161E);text-align:center;border-bottom:none}
+  #close .wrap{max-width:880px;text-align:center}
+  .close-h{font-size:clamp(34px,5.2vw,68px);margin:24px auto 24px;max-width:18ch}
+  #close .lead{margin:0 auto;text-align:center}
+  .footer{margin-top:64px;padding-top:26px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+  .footer .mono{font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--fog)}
+
+  .tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;
+    text-transform:uppercase;color:var(--text-2);border:1px solid var(--line);border-radius:100px;padding:6px 14px;margin:4px 6px 0 0}
+
+  .pull{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(26px,3.6vw,42px);line-height:1.28;
+    letter-spacing:-0.01em;color:var(--paper);max-width:24ch}
+  .pull .u{background:linear-gradient(transparent 62%,rgba(63,214,190,0.28) 62%)}
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    [data-rise]{opacity:1!important;transform:none!important}
+    .hero-h .ln,.hero-sub,.hero-cta,.scrollcue{opacity:1!important}
+  }
+</style>
+</head>
+<body>
+
+<div id="scrollbar"></div>
+<div id="topbar">
+  <div class="brand">Hull<b>Q</b></div>
+  <div class="meta">Fouling Intelligence</div>
+</div>
+<nav id="rail" aria-label="Section navigation"></nav>
+
+<main>
+
+  <!-- 01 HERO -->
+  <section class="slide" id="hero" data-name="Open">
+    <canvas id="sonar" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <span class="eyebrow">For the fleets the industry forgot to digitise</span>
+      <h1 class="display hero-h">
+        <span class="ln">Every fouled hull</span>
+        <span class="ln">is burning fuel</span>
+        <span class="ln">you can't see.</span>
+      </h1>
+      <p class="lead hero-sub">HullQ turns the noon reports your fleet already sends into a fouling early-warning system — and the compliance record the IMO is about to require. No sensors. No rip-and-replace. Built for mid-market operators in Southeast Asia.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#problem">See the story
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </a>
+        <a class="btn ghost" href="#invite">Become a launch partner</a>
+      </div>
+    </div>
+    <div class="scrollcue"><span>Scroll</span><span class="dot"></span></div>
+  </section>
+
+  <!-- 02 PROBLEM -->
+  <section class="slide" id="problem" data-name="The hidden tax">
+    <div class="wrap">
+      <span class="eyebrow amber" data-rise>The hidden tax</span>
+      <h2 class="head" data-rise data-d="1">A film of slime you'll never see can quietly raise a vessel's fuel bill by <span class="hla">a third</span>.</h2>
+      <p class="lead" data-rise data-d="2" style="margin-top:24px">Biofouling builds silently below the waterline. By the time it shows in the numbers, you've already paid for it — in bunker fuel, in a slipping CII grade, and soon, in compliance exposure.</p>
+      <div class="stat-row">
+        <div class="stat" data-rise data-d="1">
+          <div class="n amber" data-count="55" data-suffix="%">0%</div>
+          <div class="l">Excess fuel a heavily fouled hull can burn versus a clean one.</div>
+          <div class="src">US Naval Postgraduate School · Lloyd's Register</div>
+        </div>
+        <div class="stat" data-rise data-d="2">
+          <div class="n amber" data-count="30" data-prefix="$" data-suffix="B+">$0</div>
+          <div class="l">Estimated annual cost of hull fouling to global shipping.</div>
+          <div class="src">Industry &amp; IMO documentation</div>
+        </div>
+        <div class="stat" data-rise data-d="3">
+          <div class="n amber" data-count="3" data-suffix="×">0×</div>
+          <div class="l">Faster fouling growth in warm Southeast Asian waters than on northern routes.</div>
+          <div class="src">Order-of-magnitude estimate · varies by port &amp; season</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 WHY NOW / regulation -->
+  <section class="slide" id="now" data-name="Why now">
+    <div class="wrap">
+      <span class="eyebrow" data-rise>Why now</span>
+      <h2 class="head" data-rise data-d="1">Fouling just stopped being an efficiency choice. It's becoming <span class="hl">a legal obligation</span>.</h2>
+      <p class="lead" data-rise data-d="2" style="margin-top:22px">The IMO has moved biofouling from voluntary guidance toward enforced, documented compliance. Within the next regulatory cycle, your vessels will need to produce a Biofouling Management Plan and a Record Book on demand at port. Click a milestone.</p>
+      <div class="tl" id="timeline" data-rise data-d="2"></div>
+      <p class="small" data-rise data-d="3" style="margin-top:18px"><span class="amb">The gap:</span> no lightweight software exists to generate and maintain these records for mid-market fleets. That's the wedge HullQ enters through.</p>
+    </div>
+  </section>
+
+  <!-- 04 TENSION: built for the wrong fleet -->
+  <section class="slide" id="tension" data-name="The mismatch">
+    <div class="grid2 wrap">
+      <div>
+        <span class="eyebrow amber" data-rise>The mismatch</span>
+        <h2 class="head" data-rise data-d="1">Every tool that could help you was built for someone else's fleet.</h2>
+        <p class="lead" data-rise data-d="2" style="margin-top:22px">The sophisticated platforms assume 50+ ocean-going vessels, dedicated technical teams, sensor-rigged hulls, and a six-figure software budget. That is not the mid-market operator running inter-island ferries, coastal cargo, and fishing fleets out of Surabaya, Batam, and Manila.</p>
+      </div>
+      <div>
+        <div class="panel vrule" data-rise data-d="2" style="margin-bottom:14px">
+          <div class="mono" style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--fog)">Built for tier-one</div>
+          <p style="margin-top:10px;color:var(--text-2);font-size:15px">$50k–$500k / year platforms, sized for 50+ vessels, sensor hardware assumed, technical teams to run them.</p>
+        </div>
+        <div class="panel vrule sig" data-rise data-d="3">
+          <div class="mono" style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--signal)">Reality on the ground</div>
+          <p style="margin-top:10px;color:var(--text-2);font-size:15px">Daily noon reports sent by email. Cleaning decided by gut and schedule. Compliance handled on paper, WhatsApp, and Excel.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 COMPETITIVE MAP -->
+  <section class="slide" id="map" data-name="The market map">
+    <div class="wrap">
+      <span class="eyebrow" data-rise>The market map</span>
+      <h2 class="head" data-rise data-d="1">The most valuable square on the board is <span class="hl">empty</span>.</h2>
+      <p class="lead" data-rise data-d="2" style="margin-top:20px;margin-bottom:28px">Everyone is either a fleet-wide enterprise platform or a piece of cleaning hardware. No one has built focused, hull-first fouling intelligence as standalone software. Explore the landscape.</p>
+      <div class="grid2" style="align-items:start;gap:clamp(28px,4vw,52px)">
+        <div data-rise data-d="2">
+          <div class="quadwrap">
+            <div class="axis-y"><span>Software / intelligence&nbsp;&nbsp;↑&nbsp;&nbsp;↓&nbsp;&nbsp;Hardware / physical</span></div>
+            <div class="quad-grid" id="quadGrid"></div>
+            <div class="axis-x"><span>← Hull-focused</span><span>Fleet-integrated →</span></div>
+          </div>
+        </div>
+        <div class="quad-detail" id="quadDetail" data-rise data-d="3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 SOLUTION -->
+  <section class="slide" id="solution" data-name="HullQ">
+    <div class="wrap">
+      <span class="eyebrow" data-rise>The product</span>
+      <h2 class="head" data-rise data-d="1">HullQ is the intelligence layer the giants <span class="hl">cannot be bothered to build</span> for your fleet.</h2>
+      <p class="lead" data-rise data-d="2" style="margin-top:22px">Focused, modular, and compliance-ready — designed from the first line for the operators the maritime software industry skipped.</p>
+      <div class="pillars">
+        <div class="pillar" data-rise data-d="1">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h12"/><circle cx="19" cy="17" r="2.4"/></svg>
+          <h4>Focused</h4>
+          <p>Hull fouling is the whole product — not module 9 of a fleet suite you'll never fully use.</p>
+        </div>
+        <div class="pillar" data-rise data-d="2">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <h4>Modular</h4>
+          <p>Start with the layer you need today. Add prediction and fleet optimisation when you're ready.</p>
+        </div>
+        <div class="pillar" data-rise data-d="3">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l8 3v6c0 4.5-3.2 7.5-8 9-4.8-1.5-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h4>Compliance-ready</h4>
+          <p>Generates BFMP documentation and Biofouling Record Books for the incoming IMO regime.</p>
+        </div>
+        <div class="pillar" data-rise data-d="4">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 18c2-4 4-4 6 0s4 4 6 0 4-4 4 0"/><path d="M12 3v6"/><circle cx="12" cy="11" r="1.6"/></svg>
+          <h4>No hardware</h4>
+          <p>Runs on the data your vessels already report. Nothing to install below the waterline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 HOW IT WORKS -->
+  <section class="slide" id="how" data-name="No sensors">
+    <div class="wrap">
+      <span class="eyebrow" data-rise>How it works</span>
+      <h2 class="head" data-rise data-d="1">No new sensors. We read the data <span class="hl">you already send every day</span>.</h2>
+      <p class="lead" data-rise data-d="2" style="margin-top:20px">Commercial vessels already produce daily noon reports — speed, RPM, fuel, position, displacement. HullQ fuses them with public signals to model what's happening on the hull.</p>
+      <div class="flow">
+        <div class="fcard in" data-rise data-d="1">
+          <div class="ft">You already have</div>
+          <h4>Operational data</h4>
+          <ul><li>Daily noon reports</li><li>Speed · RPM · fuel</li><li>Cleaning event logs</li></ul>
+        </div>
+        <div class="arrow" data-rise data-d="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+        <div class="fcard in" data-rise data-d="2">
+          <div class="ft">Public &amp; free</div>
+          <h4>Environmental context</h4>
+          <ul><li>AIS position tracks</li><li>Sea-surface temperature</li><li>Port dwell time</li></ul>
+        </div>
+        <div class="arrow" data-rise data-d="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+        <div class="fcard out" data-rise data-d="3">
+          <div class="ft">HullQ gives back</div>
+          <h4>Fouling intelligence</h4>
+          <ul><li>Speed-loss signal</li><li>Clean / don't-clean call</li><li>Compliance record</li></ul>
+        </div>
+      </div>
+      <p class="small" data-rise data-d="4" style="margin-top:22px">A speed-power model with a decay function tuned to route temperature and port time — the same physics the tier-one platforms use, made to work without a sensor-rigged hull.</p>
+    </div>
+  </section>
+
+  <!-- 08 MODULAR HORIZONS -->
+  <section class="slide" id="horizons" data-name="Start small">
+    <div class="wrap">
+      <span class="eyebrow" data-rise>The path</span>
+      <h2 class="head" data-rise data-d="1">Start where it hurts today. <span class="hl">Grow into the rest.</span></h2>
+      <p class="lead" data-rise data-d="2" style="margin-top:20px">You don't have to buy a platform. You adopt one layer, prove the value, and expand — each layer feeding the next.</p>
+      <div class="hz">
+        <div class="hcard now" data-rise data-d="1">
+          <div class="glow"></div>
+          <div class="step">Layer 01 · Available now</div>
+          <div class="when">Compliance</div>
+          <div class="htag">Stay legal at port — the immediate need.</div>
+          <ul>
+            <li>BFMP documentation</li>
+            <li>Biofouling Record Book</li>
+            <li>Cleaning-event tracking</li>
+            <li>Port-ready on demand</li>
+          </ul>
+        </div>
+        <div class="hcard" data-rise data-d="2">
+          <div class="step">Layer 02 · Next</div>
+          <div class="when">Prediction</div>
+          <div class="htag">Know before the fuel bill tells you.</div>
+          <ul>
+            <li>Predictive fouling score</li>
+            <li>Clean-schedule optimisation</li>
+            <li>Speed-loss deviation alerts</li>
+            <li>AIS + fuel data inputs</li>
+          </ul>
+        </div>
+        <div class="hcard" data-rise data-d="3">
+          <div class="step">Layer 03 · Horizon</div>
+          <div class="when">Fleet &amp; network</div>
+          <div class="htag">Intelligence across the whole fleet.</div>
+          <ul>
+            <li>Fleet condition dashboard</li>
+            <li>CII / emissions reporting</li>
+            <li>Multi-vendor cleaning data</li>
+            <li>Port-authority integrations</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small" data-rise data-d="3" style="margin-top:24px">Build the compliance layer first. The prediction follows once the data flows.</p>
+    </div>
+  </section>
+
+  <!-- 09 WHY SEA -->
+  <section class="slide" id="sea" data-name="Why SE Asia">
+    <div class="grid2 wrap">
+      <div>
+        <span class="eyebrow" data-rise>Why Southeast Asia, why you</span>
+        <h2 class="head" data-rise data-d="1">The fleet most exposed to fouling has the <span class="hla">fewest tools to manage it</span>.</h2>
+        <p class="lead" data-rise data-d="2" style="margin-top:22px">Warm water accelerates biology. Rising regulation, written around fully-digitised European vessels, is landing on operators with no software built for them. HullQ is built here, for here — first.</p>
+        <div style="margin-top:26px" data-rise data-d="3">
+          <span class="tag">Inter-island ferries</span>
+          <span class="tag">Coastal cargo</span>
+          <span class="tag">Fishing fleets</span>
+          <span class="tag">Singapore · Batam · Surabaya · Manila</span>
+        </div>
+      </div>
+      <div>
+        <div class="pull" data-rise data-d="2">We are the compliance and performance layer for the <span class="u">billion-dollar fleet the industry forgot to digitise.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 CLOSE / CTA -->
+  <section class="slide" id="invite" data-name="The invitation">
+    <div class="wrap">
+      <span class="eyebrow" data-rise style="justify-content:center;display:flex">A founding invitation</span>
+      <h2 class="display close-h" data-rise data-d="1">Help us build the standard for tropical hull intelligence.</h2>
+      <p class="lead" data-rise data-d="2">We're selecting a small group of Southeast Asian operators as launch partners — to shape the product around real fleets, real noon reports, and real compliance deadlines. Early partners get the compliance layer first and define what comes next.</p>
+      <div class="hero-cta" data-rise data-d="3" style="justify-content:center;margin-top:36px">
+        <a class="btn primary" href="mailto:karanmjpinto@gmail.com?subject=HullQ%20launch%20partner">Become a launch partner
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a class="btn ghost" href="#hero">Back to top</a>
+      </div>
+      <div class="footer">
+        <div class="mono">HullQ · Fouling Intelligence</div>
+        <div class="mono">Incubated at Utopia Studio</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ---------------- data ---------------- */
+const QUADS = [
+  {id:0,cls:"opp",tag:"The opportunity",name:"HullQ",sub:"Focused fouling intelligence — the empty quadrant",
+   detailLabel:"Open white space",detailTitle:"Hull-focused, intelligence-first software",
+   body:"No one has built hull fouling prediction and compliance as standalone, affordable software. Not bundled into a fleet platform. Not chained to a cleaning robot. This is the square HullQ owns.",
+   gap:"This is where HullQ builds."},
+  {id:1,cls:"",tag:"Enterprise platforms",name:"Wärtsilä · ZeroNorth",sub:"Kongsberg · ABB · DNV · NAPA · GreenSteam",
+   detailLabel:"Fleet-integrated · software",detailTitle:"Full fleet analytics suites",
+   body:"Hull performance is one module among many — bundled with voyage optimisation, CII, crew and procurement. Priced $50k–$500k/yr and built for operators running 50+ vessels. Hull intelligence can't be bought on its own.",
+   gap:"Gap: hull insight unavailable without buying the whole platform."},
+  {id:2,cls:"",tag:"Cleaning robots",name:"Hullbot · HullWiper",sub:"ORCA-TECH · Neptune Robotics · Greensea IQ",
+   detailLabel:"Fleet-integrated · hardware",detailTitle:"Hardware-first cleaning services",
+   body:"Physical cleaning on subscription, with software that guides the robot and captures inspection data. Cleaning demonstrably recovers 15–26% fuel — but the tools don't advise when to clean, how often, or how to prioritise across a fleet.",
+   gap:"Gap: execution without strategy — no decision layer."},
+  {id:3,cls:"",tag:"Coating + integrated",name:"Jotun HSS · Regional bundles",sub:"Maritime OC · legacy SE Asia integrators",
+   detailLabel:"Hull-focused · hardware",detailTitle:"Coating-locked & regional bundles",
+   body:"Jotun integrates coating + robot + monitoring — but only with its own coating, and its algorithm is locked to its product. Regional integrators sell old IT stacks with AI cameras bolted on, via government intermediaries.",
+   gap:"Gap: locked to one vendor or one region — not neutral, not accessible."}
+];
+/* visual order: top-left opportunity, top-right enterprise, bottom-left coating, bottom-right robots */
+const GRID_ORDER = [0,1,3,2];
+
+const TIMELINE = [
+  {yr:"2011",future:false,tt:"Voluntary guidelines",td:"IMO introduces its first biofouling management guidance. Advisory only."},
+  {yr:"2023",future:false,tt:"Documentation formalised",td:"MEPC.378(80) makes a Biofouling Management Plan and Record Book mandatory instruments."},
+  {yr:"Apr 2025",future:false,tt:"Legally binding framework",td:"MEPC 83 approves a legally binding biofouling framework. Cleaning guidance issued."},
+  {yr:"2026–27",future:true,tt:"Reporting & enforcement",td:"Mandatory reporting and port-state compliance. Records required on demand."}
+];
+
+/* ---------------- quadrant ---------------- */
+const grid = document.getElementById('quadGrid');
+GRID_ORDER.forEach(i=>{
+  const q=QUADS[i];
+  const el=document.createElement('button');
+  el.className='quad '+q.cls;
+  el.setAttribute('data-id',q.id);
+  el.innerHTML='<div class="qtag">'+q.tag+'</div><div class="qname">'+q.name+'</div><div class="qsub">'+q.sub+'</div>';
+  el.addEventListener('click',()=>selectQuad(q.id));
+  grid.appendChild(el);
+});
+function selectQuad(id){
+  document.querySelectorAll('.quad').forEach(n=>n.classList.toggle('on',+n.dataset.id===id));
+  const q=QUADS[id];
+  document.getElementById('quadDetail').innerHTML=
+    '<div class="dl">'+q.detailLabel+'</div>'+
+    '<h4>'+q.detailTitle+'</h4>'+
+    '<p>'+q.body+'</p>'+
+    '<div class="gap">'+q.gap+'</div>';
+}
+selectQuad(0);
+
+/* ---------------- timeline ---------------- */
+const tlEl=document.getElementById('timeline');
+TIMELINE.forEach((t,i)=>{
+  const el=document.createElement('button');
+  el.className='tnode'+(t.future?' future':'')+(i===TIMELINE.length-1?' on':'');
+  el.innerHTML='<div class="yr">'+t.yr+'</div><div class="dotline"></div>'+
+    '<div class="tt">'+t.tt+'</div><div class="td">'+t.td+'</div>';
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('#timeline .tnode').forEach(n=>n.classList.remove('on'));
+    el.classList.add('on');
+  });
+  tlEl.appendChild(el);
+});
+
+/* ---------------- reveal on scroll ---------------- */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:0.12,rootMargin:"0px 0px -8% 0px"});
+document.querySelectorAll('[data-rise]').forEach(el=>io.observe(el));
+/* safety fallback: never leave content hidden */
+setTimeout(()=>document.querySelectorAll('[data-rise]:not(.in)').forEach(el=>{
+  const r=el.getBoundingClientRect();if(r.top<innerHeight)el.classList.add('in');
+}),1600);
+
+/* ---------------- count-up ---------------- */
+const cIo=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target,end=+el.dataset.count,pre=el.dataset.prefix||"",suf=el.dataset.suffix||"";
+    const dur=1200,t0=performance.now();
+    function tick(now){
+      const p=Math.min((now-t0)/dur,1),eased=1-Math.pow(1-p,3);
+      el.textContent=pre+Math.round(eased*end)+suf;
+      if(p<1)requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);cIo.unobserve(el);
+  });
+},{threshold:0.6});
+document.querySelectorAll('[data-count]').forEach(el=>cIo.observe(el));
+
+/* ---------------- nav rail + progress + keyboard ---------------- */
+const sections=[...document.querySelectorAll('section.slide')];
+const rail=document.getElementById('rail');
+sections.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',s.dataset.name||('Section '+(i+1)));
+  b.title=s.dataset.name||'';
+  b.addEventListener('click',()=>s.scrollIntoView({behavior:'smooth'}));
+  rail.appendChild(b);
+});
+const dots=[...rail.children];
+const navIo=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const idx=sections.indexOf(e.target);
+      dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+    }
+  });
+},{threshold:0.5});
+sections.forEach(s=>navIo.observe(s));
+
+const bar=document.getElementById('scrollbar');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  const p=h.scrollTop/(h.scrollHeight-h.clientHeight);
+  bar.style.width=(p*100)+'%';
+},{passive:true});
+
+addEventListener('keydown',e=>{
+  const cur=sections.findIndex(s=>{const r=s.getBoundingClientRect();return r.top>=-2&&r.top<innerHeight*0.5;});
+  let i=cur<0?0:cur;
+  if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();sections[Math.min(i+1,sections.length-1)].scrollIntoView({behavior:'smooth'});}
+  if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();sections[Math.max(i-1,0)].scrollIntoView({behavior:'smooth'});}
+});
+
+/* ---------------- sonar canvas ---------------- */
+(function(){
+  const c=document.getElementById('sonar'),x=c.getContext('2d');
+  let w,h,dpr;
+  function size(){dpr=Math.min(devicePixelRatio||1,2);w=c.width=innerWidth*dpr;h=c.height=c.offsetHeight*dpr;}
+  size();addEventListener('resize',size);
+  const rings=[];let last=0;
+  function spawn(){rings.push({r:0,a:0.5});}
+  spawn();
+  function loop(t){
+    if(t-last>1900){spawn();last=t;}
+    x.clearRect(0,0,w,h);
+    const cx=w*0.78,cy=h*0.30;
+    /* depth contour lines */
+    x.strokeStyle='rgba(63,214,190,0.05)';x.lineWidth=1*dpr;
+    for(let i=0;i<9;i++){
+      x.beginPath();
+      const y=h*0.12+i*(h*0.42/9);
+      for(let px=0;px<=w;px+=14*dpr){
+        const yy=y+Math.sin((px/w)*6.28+i*0.6)*8*dpr;
+        px===0?x.moveTo(px,yy):x.lineTo(px,yy);
+      }
+      x.stroke();
+    }
+    /* sonar rings */
+    for(let i=rings.length-1;i>=0;i--){
+      const rg=rings[i];rg.r+=0.55*dpr;rg.a*=0.992;
+      x.beginPath();x.arc(cx,cy,rg.r,0,6.2832);
+      x.strokeStyle='rgba(63,214,190,'+rg.a+')';x.lineWidth=1.2*dpr;x.stroke();
+      if(rg.r>Math.max(w,h)||rg.a<0.01)rings.splice(i,1);
+    }
+    x.fillStyle='rgba(63,214,190,0.9)';x.beginPath();x.arc(cx,cy,2.6*dpr,0,6.2832);x.fill();
+    requestAnimationFrame(loop);
+  }
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
